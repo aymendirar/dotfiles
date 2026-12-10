@@ -4,22 +4,7 @@ Leader key: `<Space>` · Local leader: `,`
 
 ---
 
-## 1. Back / Forward (`<Left>` & `<Right>`) Across Panels
-
-Arrow keys act as context-aware Back / Forward buttons in every panel:
-
-| Context | `<Left>` (Back) | `<Right>` (Forward) |
-| --- | --- | --- |
-| `fzf-lua` file & grep pickers (`<leader>p`, `<leader>sg`, `<leader>sc`, `<leader>sC`, `<leader>sw`) | Previous query (`prev-history`) | Next query (`next-history`) |
-| `fzf-lua` LSP pickers (`gr`, `<leader>ci`, `<leader>co`) | Previous LSP lookup in session | Next LSP lookup in session |
-| `grug-far` search & replace panel (normal mode) | Older saved search entry | Newer saved search / restore live draft |
-| Normal windows & panels (editor, Neo-tree, Trouble, quickfix) | Focus left pane (`<C-w>h`) | Focus right pane (`<C-w>l`) |
-
-**Example:** Press `gr` on `Foo`, then `<leader>ci` on `Bar`, then `<leader>co` on `Baz`. Inside the picker, press `<Left>` twice to jump back to `Foo`'s references, then `<Right>` to step forward again.
-
----
-
-## 2. Search & Files (`fzf-lua`)
+## 1. Search & Files (`fzf-lua`)
 
 All searches run from the Git project root, include hidden files, and exclude `.git`, `node_modules`, and `.DS_Store`.
 
@@ -53,11 +38,11 @@ All searches run from the Git project root, include hidden files, and exclude `.
 
 ---
 
-## 3. LSP & Call Hierarchy
+## 2. LSP & Call Hierarchy
 
 | Shortcut | Mode | Action |
 | --- | --- | --- |
-| `gr` | Normal | Preview LSP references (saved to `<leader>sH` history + `<Left>`/`<Right>` stack) |
+| `gr` | Normal | Preview LSP references (saved to `<leader>sH` history) |
 | `<leader>ci` | Normal | Incoming calls picker for symbol under cursor |
 | `<leader>co` | Normal | Outgoing calls picker for symbol under cursor |
 | `gd` / `gD` / `gy` / `gi` | Normal | Definition / declaration / type definition / implementation |
@@ -69,20 +54,19 @@ All searches run from the Git project root, include hidden files, and exclude `.
 
 ---
 
-## 4. Search & Replace (`grug-far`)
+## 3. Search & Replace (`grug-far`)
 
 | Shortcut | Mode | Action |
 | --- | --- | --- |
 | `<leader>sp` | Normal | Toggle `grug-far` search & replace panel (case-insensitive `-i` prefill) |
 | `<leader>sW` | Visual | Open `grug-far` prefilled with the current visual selection |
-| `<Left>` / `<Right>` | Normal (in panel) | Cycle older / newer search history entries |
 | `,a` / `,t` | Normal (in panel) | Save current search to history / open history window |
 
-**Example:** Visually select an identifier, press `<leader>sW`, type a replacement, and apply. Press `<Left>` in normal mode inside the panel to recall an earlier search/replace pair.
+**Example:** Visually select an identifier, press `<leader>sW`, type a replacement, and apply.
 
 ---
 
-## 5. Formatting, Textobjects & Surround
+## 4. Formatting, Textobjects & Surround
 
 ### Formatting (`conform.nvim`)
 | Shortcut | Mode | Action |
@@ -107,7 +91,7 @@ Automatically trims trailing whitespace and uses project-local Ruby formatters (
 
 ---
 
-## 6. Neo-tree File Explorer
+## 5. Neo-tree File Explorer
 
 | Shortcut | Context | Action |
 | --- | --- | --- |

@@ -49,8 +49,6 @@ map("n", "<leader>h", "<C-w>h", options)
 map("n", "<leader>l", "<C-w>l", options)
 map("n", "<leader>j", "<C-w>j", options)
 map("n", "<leader>k", "<C-w>k", options)
-vim.keymap.set("n", "<Left>", "<C-w>h", { silent = true, desc = "Focus left pane" })
-vim.keymap.set("n", "<Right>", "<C-w>l", { silent = true, desc = "Focus right pane" })
 
 map("n", "<leader>qt", ":tabclose<CR>", options)
 

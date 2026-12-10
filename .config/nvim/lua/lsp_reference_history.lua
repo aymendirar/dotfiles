@@ -8,12 +8,11 @@ local function has_references_client(bufnr)
   return #vim.lsp.get_clients({ bufnr = bufnr, method = method }) > 0
 end
 
-function M.find(opts)
-  opts = opts or {}
+function M.find()
   local path = vim.api.nvim_buf_get_name(0)
   local cursor = vim.api.nvim_win_get_cursor(0)
   local symbol = vim.fn.expand("<cword>")
-  if opts.record ~= false and path ~= "" and symbol ~= "" and vim.bo.buftype == "" and has_references_client(0) then
+  if path ~= "" and symbol ~= "" and vim.bo.buftype == "" and has_references_client(0) then
     local entry = { path = path, line = cursor[1], col = cursor[2], symbol = symbol }
     local ok, status = pcall(function()
       vim.fn.mkdir(state_dir, "p")
@@ -22,13 +21,8 @@ function M.find(opts)
     if not ok or status ~= 0 then
       vim.notify("Could not save LSP reference history.", vim.log.levels.WARN)
     end
-    require("lsp_picker_history").record("references")
   end
-  local picker_opts = vim.tbl_deep_extend("force", {
-    actions = require("lsp_picker_history").actions(),
-  }, opts)
-  picker_opts.record = nil
-  require("fzf-lua").lsp_references(picker_opts)
+  require("fzf-lua").lsp_references()
 end
 
 local function replay(entry)
