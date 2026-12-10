@@ -2,8 +2,9 @@ return {
   "akinsho/toggleterm.nvim",
   version = "*",
   opts = {
+    shade_terminals = false,
     highlights = {
-      FloatBorder = { fg = "#ffffff" },
+      FloatBorder = { link = "FloatBorder" },
     },
     float_opts = {
       border = "single",

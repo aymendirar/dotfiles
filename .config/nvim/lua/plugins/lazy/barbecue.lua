@@ -10,7 +10,12 @@ return {
     "SmiteshP/nvim-navic",
     "nvim-tree/nvim-web-devicons", -- optional dependency
   },
-  opts = {
-    -- configurations go here
-  },
+  opts = function()
+    local normal = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+    return {
+      theme = {
+        normal = { fg = normal.fg, bg = normal.bg or "NONE" },
+      },
+    }
+  end,
 }

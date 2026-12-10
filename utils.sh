@@ -163,6 +163,7 @@ EOF
 }
 
 dotfiles_install_tmux_plugins() {
+  local config_dir="$1"
   local plugins_dir="${HOME}/.tmux/plugins"
   local tpm_dir="${plugins_dir}/tpm"
   local catppuccin_dir="${HOME}/.tmux/catppuccin/tmux"
@@ -189,6 +190,9 @@ dotfiles_install_tmux_plugins() {
     fi
     git clone --depth=1 --branch v2.3.0 https://github.com/catppuccin/tmux.git "$catppuccin_dir"
   fi
+
+  dotfiles_backup_and_symlink "$config_dir/current-theme.conf" \
+    "$catppuccin_dir/themes/catppuccin_custom_tmux.conf"
 
   # keep an existing tmux server aligned with the path configured in tmux.conf
   tmux start-server \; set-environment -g TMUX_PLUGIN_MANAGER_PATH "$plugins_dir/"

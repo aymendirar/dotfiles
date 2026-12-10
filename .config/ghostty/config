@@ -12,7 +12,7 @@ background-blur = 60
 clipboard-paste-protection = false
 
 
-theme = Catppuccin Macchiato
+theme = gruvbox-dark.conf
 
 cursor-style-blink = false
 cursor-style = block

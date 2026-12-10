@@ -1,12 +1,26 @@
 return {
   "nvim-lualine/lualine.nvim",
   dependencies = { "nvim-tree/nvim-web-devicons" },
+  config = function(_, opts)
+    local name = "lualine.themes." .. require("theme").family
+    package.loaded[name] = nil
+    local theme = require(name)
+    for _, mode in pairs(theme) do
+      if mode.a.bg ~= "NONE" then
+        mode.a.fg = mode.a.bg
+      end
+      for _, section in pairs(mode) do
+        section.bg = "NONE"
+      end
+    end
+    opts.options.theme = theme
+    require("lualine").setup(opts)
+  end,
   opts = {
     options = {
-      theme = "catppuccin",
       icons_enabled = true,
       component_separators = "|",
-      section_separators = { left = "", right = "" },
+      section_separators = { left = "", right = "" },
       disabled_filetypes = {
         statusline = {},
         winbar = {},
@@ -22,14 +36,14 @@ return {
     },
     sections = {
       lualine_a = {
-        { "mode", separator = { left = "" }, right_padding = 0 },
+        { "mode", right_padding = 0 },
       },
       lualine_b = { "branch", "diff", "diagnostics" },
       lualine_c = { { "filename", path = 1 } },
       lualine_x = { "encoding", "filetype" },
       lualine_y = { "progress" },
       lualine_z = {
-        { "location", separator = { right = "" }, left_padding = 0 },
+        { "location", left_padding = 0 },
       },
     },
     inactive_sections = {

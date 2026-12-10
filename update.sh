@@ -26,6 +26,7 @@ dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/nvim" "${HOME}/.config/nvim"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/tmux" "${HOME}/.config/tmux"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/herdr/config.toml" "${HOME}/.config/herdr/config.toml"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/ghostty" "${HOME}/.config/ghostty"
+dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/rex" "${HOME}/.config/rex"
 dotfiles_ensure_directory "${HOME}/.config/cmux"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/cmux/cmux.json" "${HOME}/.config/cmux/cmux.json"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.config/bat" "${HOME}/.config/bat"
@@ -55,8 +56,12 @@ dotfiles_backup_and_symlink "$SCRIPT_DIR/.agents/global.md" "${HOME}/.config/ope
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.gitconfig" "${HOME}/.gitconfig"
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.gitignore_global" "${HOME}/.gitignore_global"
 
+if command -v bat >/dev/null 2>&1; then
+  bat cache --build
+fi
+
 if command -v tmux >/dev/null 2>&1; then
-  dotfiles_install_tmux_plugins
+  dotfiles_install_tmux_plugins "$SCRIPT_DIR/.config/tmux"
 fi
 
 # editors do atomic-rename saves that would clobber a symlink, so copy their settings instead

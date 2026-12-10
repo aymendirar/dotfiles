@@ -1,0 +1,35 @@
+[delta "gruvbox-light"]
+	light = true
+	syntax-theme = gruvbox-light
+	minus-style = syntax "#f6dcb6"
+	plus-style = syntax "#f1e8b6"
+
+[delta "gruvbox-light-soft"]
+	light = true
+	syntax-theme = gruvbox-light
+	minus-style = syntax "#eed2ac"
+	plus-style = syntax "#e9ddac"
+
+[delta "gruvbox-light-hard"]
+	light = true
+	syntax-theme = gruvbox-light
+	minus-style = syntax "#f4e0c4"
+	plus-style = syntax "#efecc4"
+
+[delta "gruvbox-dark"]
+	light = false
+	syntax-theme = gruvbox-dark
+	minus-style = syntax "#382827"
+	plus-style = syntax "#333327"
+
+[delta "gruvbox-dark-soft"]
+	light = false
+	syntax-theme = gruvbox-dark
+	minus-style = syntax "#412f2d"
+	plus-style = syntax "#3c3a2d"
+
+[delta "gruvbox-dark-hard"]
+	light = false
+	syntax-theme = gruvbox-dark
+	minus-style = syntax "#2e2021"
+	plus-style = syntax "#292c20"

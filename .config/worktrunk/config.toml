@@ -1,2 +1,2 @@
 [switch.picker]
-pager = "delta --paging=never --width=$COLUMNS --features=catppuccin-macchiato --side-by-side"
+pager = "delta --paging=never --width=$COLUMNS --features=gruvbox-dark --side-by-side"

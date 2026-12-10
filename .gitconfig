@@ -38,6 +38,7 @@
 
 [include]
 	path = .config/delta/themes/catppuccin.gitconfig
+	path = .config/delta/themes/gruvbox.gitconfig
 
 [core]
   pager = delta
@@ -51,7 +52,7 @@
 	light = false    # set to true if you're in a terminal w/ a light background color (e.g. the default macOS terminal)
 	side-by-side= true
   line-numbers = true
-	features = catppuccin-macchiato
+	features = gruvbox-dark
 
 [merge]
 	conflictstyle = diff3
@@ -122,3 +123,5 @@
         conflictstyle = zdiff3
 [pull]
         rebase = true
+[remote "origin"]
+	tagopt = --no-tags

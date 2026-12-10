@@ -4,9 +4,14 @@ return {
   tag = "v1.10.0",
   priority = 1000,
   config = function()
+    local theme = require("theme")
+    if theme.family ~= "catppuccin" then
+      return
+    end
+    vim.o.background = theme.background
     require("catppuccin").setup({
-      flavour = "macchiato",
-      transparent_background = true, -- disables setting the background color.
+      flavour = theme.flavour,
+      transparent_background = true,
       term_colors = true,
       styles = {
         comments = { "italic" },
@@ -32,22 +37,6 @@ return {
           base = "#EDEFF3",
         },
       },
-      custom_highlights = function(_)
-        return {
-          FloatBorder = { fg = "#ffffff" },
-          BlinkCmpDocBorder = { link = "FloatBorder" },
-          BlinkCmpMenuBorder = { link = "FloatBorder" },
-          BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
-          FzfLuaBorder = { link = "FloatBorder" },
-          LazyGitBorder = { link = "FloatBorder" },
-          NeoTreeFloatBorder = { link = "FloatBorder" },
-          TelescopeBorder = { link = "FloatBorder" },
-          Type = { style = { "bold", "italic" } },
-          Function = { style = { "bold", "italic" } },
-          ["@type.builtin"] = { style = { "bold", "italic" } },
-          ["@parameter"] = { style = { "bold", "italic" } },
-        }
-      end,
       integrations = {
         treesitter = true,
         treesitter_context = true,
@@ -55,7 +44,7 @@ return {
         neotree = {
           enabled = true,
           show_root = true,
-          transparent_panel = false,
+          transparent_panel = true,
         },
         native_lsp = {
           enabled = true,
@@ -80,7 +69,5 @@ return {
       },
     })
     vim.cmd.colorscheme("catppuccin")
-    vim.api.nvim_set_hl(0, "LineNr", { fg = "#737994" })
-    vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", { fg = "#737994", italic = true })
   end,
 }

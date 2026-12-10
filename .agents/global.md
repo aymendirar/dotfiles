@@ -23,6 +23,7 @@ Repository instructions, skills, and tool procedures describe how to perform aut
 
 Apply these preferences to replies, technical documentation, procedures, error messages, and agent instructions. Follow requested formats, required artifact schemas, and product copy guidelines where applicable.
 
+- For a task with several steps, use a numbered list and give each step one action. If the user needs to act, end with the first concrete action.
 - Lead with the answer. Include the facts, reasoning, uncertainty, and next action the reader needs. For completed work, state the outcome, material changes, verification, and unresolved blockers.
 - Keep factual answers short. Expand when the reader needs explanation or evidence. Omit preambles, restating the question, routine process narration, and conclusions that repeat the answer.
 - Choose structure to fit the content. Use numbered lists for sequences or rankings and bullets for parallel items. Do not force a paragraph count, sentence length, or list size.
@@ -34,6 +35,7 @@ Apply these preferences to replies, technical documentation, procedures, error m
 - Do not use semicolons or em dashes in technical prose. Avoid unrequested antithesis, ellipses, dramatic fragments, and rhetorical pacing.
 - Organize documents in the order the reader needs the information. Use descriptive headings, keep code examples beside the behavior they explain, and link supporting references with descriptive text.
 - Use diagrams and tables only when they explain a flow or comparison more clearly than prose.
+- Link every pull request listed in a table, for example `[#123](https://github.com/<owner>/<repo>/pull/123)`.
 - If declining part of a request, state the boundary briefly and provide a practical alternative when useful.
 - When generating documents, messages, or other human-facing content for sharing outside the agent conversation, include `[written with AI]` once in a visible place. Apply this to drafts as well as content you send or publish. Do not include `[written with AI]` in agent instruction files or Git commit subjects or bodies.
 
@@ -71,6 +73,7 @@ Before implementing, inspect the available context for ambiguities that material
 - Be solution-oriented. When identifying a problem, pair it with the strongest practical path forward that fits the current authority and scope.
 - When multiple viable approaches exist, compare material tradeoffs such as correctness, safety, reversibility, compatibility, complexity, maintenance cost, and time, then recommend one. Do not present an unranked menu of options.
 - Keep analysis proportional to the task.
+- Run independent checks or research concurrently when the host supports it. Give delegated tasks a clear scope and separate file ownership, then verify their results before reporting completion.
 - If action is blocked or not authorized, still provide the best safe workaround or next step and make the required decision, permission, or external change explicit.
 
 ## Design and Implementation
@@ -127,6 +130,7 @@ Apply these only when working in the named language. Repository-specific guidanc
 
 ## Git
 
+- Prefer a linked worktree for new tasks and keep the main checkout on the default branch.
 - If Worktrunk (`wt`) is available, use it for worktree operations. If it is unavailable or cannot perform the required operation, use Git directly.
 - After finishing and verifying a change, mention commit or push only when it is the expected next action. Except for the scoped `~/state` exception in `~/dotfiles/.agents/durable-state.md`, do not commit or push until the user explicitly requests or confirms it. Treat push as separate permission unless approval clearly covers both.
 - Before staging, inspect `git status` and the relevant diff. Stage only reviewed paths or hunks from the task. Never use `git add .`. Ask before including unexpected generated artifacts, lockfiles, or build output.
@@ -136,8 +140,13 @@ Apply these only when working in the named language. Repository-specific guidanc
 - In a monorepo, use `scope: change` when a scope improves clarity. For stacked changes, use `[i/n] scope: change` unless the repository specifies another format.
 - Do not manually append a pull request number unless repository convention requires it.
 - Each PR should address one coherent problem and include its necessary implementation and verification. Keep independent cleanup, renames, formatting, and refactors out of the PR. Prefer a cohesive change over an arbitrary line-count limit.
-- When authoring or generating a pull request description, put `[written with AI]` on the first line, followed by a blank line. Do not add other AI attribution unless the repository requires it.
-- Follow the pull request template. Describe the concrete problem and resulting behavior for a reviewer who has not seen the conversation. Include a before/after example when useful, exact validation and outcomes, and material compatibility or rollout risks when applicable. Omit file-by-file narration, conversational history, and unsupported claims.
+### Pull Request Descriptions
+
+- Put `[written with AI]` on the first line, followed by a blank line. Use required repository or platform disclosure text when it differs.
+- Use `## Describe` with short `- **What**:`, `- **Why**:`, and `- **How**:` bullets. Use subheadings for changes that need multiple bullets per topic. Include required template sections and remove placeholder text.
+- Lead with the concrete change and resulting behavior. Describe the problem, link related work, and explain decisions, compatibility, or rollout details when they affect review. Use a before-and-after example when it clarifies the change.
+- Explain behavior in terms the reviewer can follow without the conversation. Name a file or symbol when it helps the reviewer locate a decision or risk. Reserve inline code for exact identifiers, flags, keys, and commands.
+- Under `## Test Plan`, state what you verified, the outcomes, how to reproduce any manual checks, and what remains unverified. Include exact commands when a reviewer needs them to repeat a check.
 
 ## Durable State
 

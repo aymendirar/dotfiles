@@ -5,6 +5,9 @@ return {
   config = function()
     -- calling `setup` is optional for customization
     require("fzf-lua").setup({
+      winopts = {
+        backdrop = false,
+      },
       files = {
         -- <C-p>, <C-n> to go through history
         fzf_opts = {

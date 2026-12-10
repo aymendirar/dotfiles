@@ -45,7 +45,6 @@ set.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 vim.g.maplocalleader = ","
 
-vim.cmd(":highlight VertSplit guifg=#ffffff")
 vim.cmd(":set fillchars+=vert:┃")
 vim.api.nvim_set_hl(0, "LineNr", { fg = "#737994" })
 vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", { fg = "#737994" })

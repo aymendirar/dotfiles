@@ -1,8 +1,9 @@
 onboarding = false
 
 [theme]
-name = "catppuccin"
+name = "gruvbox"
 
+auto_switch = false
 [keys]
 prefix = "ctrl+f"
 copy_mode = "prefix+ctrl+d"
@@ -26,3 +27,6 @@ pane_outer_borders = false
 pane_gaps = false
 pane_scrollbars = false
 prompt_new_tab_name = false
+
+[theme.custom]
+panel_bg = "#282828"

@@ -32,6 +32,7 @@ haphazarddev.oil-code
 hashicorp.terraform
 illixion.vscode-vibrancy-continued
 jdinhlife.gruvbox
+jonathanharty.gruvbox-material-icon-theme
 karyfoundation.racket
 llvm-vs-code-extensions.vscode-clangd
 mads-hartmann.bash-ide-vscode

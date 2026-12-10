@@ -130,8 +130,10 @@ dotfiles_backup_and_symlink "$DOTFILES_DIR/.gitconfig" "$HOME/.gitconfig"
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.gitignore_global" "$HOME/.gitignore_global"
 dotfiles_backup_and_symlink "$DOTFILES_DIR/vps.zshrc" "$HOME/.zshrc"
 
+"$MISE" exec -- bat cache --build
+
 echo "==> tmux plugins"
-dotfiles_install_tmux_plugins
+dotfiles_install_tmux_plugins "$DOTFILES_DIR/.config/tmux"
 
 echo "==> default shell"
 if [ "$(basename "$SHELL")" != "zsh" ]; then

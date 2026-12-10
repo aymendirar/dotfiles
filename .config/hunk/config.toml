@@ -1,4 +1,4 @@
-theme = "catppuccin-mocha"
+theme = "gruvbox-dark-medium"
 mode = "split"
 cursor_line = "on"
 line_numbers = true
