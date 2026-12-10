@@ -5,10 +5,6 @@ vim.g.mapleader = " "
 
 -- visual mode remappings
 map("v", "<S-Tab>", "<", options)
-map("v", "<leader>sw", '<esc><cmd>lua require("spectre").open_visual()<CR>', {
-  desc = "Search current word",
-})
-
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 
@@ -66,7 +62,7 @@ map("n", "<leader>cf", ":let @+ = expand('%:p')<CR>", options) -- copy full file
 
 vim.keymap.set("n", "J", "mzJ`z")
 
-vim.keymap.set("n", "<leader>res", "<cmd>LspRestart<CR>")
+vim.keymap.set("n", "<leader>res", "<cmd>lsp restart<CR>", { desc = "Restart LSP" })
 
 -- plugin remappings
 map("n", "<C-t>", "<cmd>ToggleTerm direction=float<CR>", options)
@@ -82,20 +78,6 @@ map("n", "<C-l>", ":BufferLineMoveNext<CR>", options)
 
 map("n", "<leader>ts", ":Neotree toggle reveal<CR>", options)
 map("n", "<leader>tr", ":Neotree reveal<CR>", options)
-
--- map(
---   "n",
---   "<leader>p",
---   ':lua require"telescope.builtin".find_files({hidden=true, find_command = { "rg", "--files", "--hidden", "--glob", "!.git/*", "--glob", "!node_modules/*", "--glob", "!**/.DS_Store"}})<CR>',
---   options
--- )
-map(
-  "n",
-  "<leader>p",
-  '<cmd>Neotree close<CR>:lua require("fzf-lua").files({cmd = "rg --files --hidden --glob !.git/* --glob !node_modules/* --glob !**/.DS_Store" })<CR>',
-  options
-)
-map("n", "<leader>d", ':lua require"telescope.builtin".diagnostics()<CR>', options)
 
 -- map("n", "<leader>gd", ":LazyGit<CR>", options)
 -- map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", options)
@@ -119,21 +101,6 @@ map("n", "<leader>gt", ":GitConflictChooseTheirs<CR>", options)
 map("n", "<leader>go", ":GitConflictChooseOurs<CR>", options)
 map("n", "<leader>gm", ":GitConflictChooseBoth<CR>", options)
 
-map("n", "<leader>gi", ":GuessIndent<CR>", options)
-map("n", "<leader>fw", ":FormatWrite<CR>", options)
-
--- map("n", "<leader>tb", ":TroubleToggle<CR>", options)
-
--- map("n", "<leader>sp", '<cmd>lua require("spectre").open()<CR><cmd>vertical resize 100<CR>', {
---   desc = "Open Spectre",
--- })
-
-map(
-  "n",
-  "<leader>sp",
-  '<cmd>Neotree close<CR><cmd>:lua require("grug-far").toggle_instance({ instanceName = "search", engine = "ripgrep", prefills = { flags = "-i" }, transient = true })<CR><cmd>vertical resize 100<CR>',
-  {}
-)
 map("n", "<leader>sf", ":set filetype=", {})
 
 map("n", "<leader>za", "zR", {})

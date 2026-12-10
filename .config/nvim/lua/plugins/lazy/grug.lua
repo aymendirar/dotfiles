@@ -1,5 +1,29 @@
 return {
   "MagicDuck/grug-far.nvim",
+  keys = {
+    {
+      "<leader>sp",
+      function()
+        vim.cmd("Neotree close")
+        require("grug-far").toggle_instance({
+          instanceName = "search",
+          engine = "ripgrep",
+          prefills = { flags = "-i" },
+          transient = true,
+        })
+        vim.cmd("vertical resize 100")
+      end,
+      desc = "Search and replace in files",
+    },
+    {
+      "<leader>sW",
+      function()
+        require("grug-far").with_visual_selection({ transient = true })
+      end,
+      mode = "x",
+      desc = "Search and replace selection",
+    },
+  },
   config = function()
     require("grug-far").setup({
       normalModeSearch = true,

@@ -1,41 +1,80 @@
+local project = require("ruby_project")
+
+local function ruby_formatters(bufnr)
+  local root = project.root(bufnr)
+  if root and vim.fn.executable("bundle") == 1 then
+    if project.bundle_has(root, "standard") then
+      return { "standardrb" }
+    end
+    if project.bundle_has(root, "rubocop") then
+      return { "rubocop" }
+    end
+  end
+  return {}
+end
+
+local function bundle_formatter(name)
+  return {
+    command = "bundle",
+    prepend_args = { "exec", name },
+    cwd = function(_, ctx)
+      return project.root(ctx.buf)
+    end,
+    require_cwd = true,
+  }
+end
+
 return {
-  "mhartington/formatter.nvim",
-  event = "VeryLazy",
-  config = function()
-    local default_filetype_configs = require("formatter.filetypes")
-    local defaults = require("formatter.defaults")
-    local util = require("formatter.util")
-
-    require("formatter").setup({
-      -- Enable or disable logging
-      logging = true, -- Enable or disable logging
-      -- Set the log level
-      log_level = vim.log.levels.WARN,
-      -- All formatter configurations are opt-in
-      filetype = {
-        lua = default_filetype_configs.lua.stylua,
-        c = default_filetype_configs.c.clangformat,
-        cpp = default_filetype_configs.cpp.clangformat,
-        python = default_filetype_configs.python.black,
-        html = default_filetype_configs.html.prettier,
-        javascript = default_filetype_configs.javascript.prettier,
-        javascriptreact = default_filetype_configs.javascriptreact.prettier,
-        json = default_filetype_configs.json.prettier,
-        typescript = default_filetype_configs.typescript.prettier,
-        typescriptreact = default_filetype_configs.typescriptreact.prettier,
-        rust = default_filetype_configs.rust.rustfmt,
-        markdown = default_filetype_configs.markdown.prettier,
-        haskell = default_filetype_configs.haskell.stylish_haskell,
-        go = default_filetype_configs.go.gofmt,
-        ruby = util.copyf(defaults.prettier),
-        yaml = util.copyf(defaults.prettier),
-
-        -- Use the special "*" filetype for defining formatter configurations on
-        -- any filetype
-        ["*"] = {
-          require("formatter.filetypes.any").substitute_trailing_whitespace,
-        },
+  "stevearc/conform.nvim",
+  cmd = "ConformInfo",
+  keys = {
+    {
+      "<leader>fw",
+      function()
+        require("conform").format({ timeout_ms = 3000 }, function(err)
+          if not err then
+            vim.cmd.update()
+          end
+        end)
+      end,
+      mode = { "n", "x" },
+      desc = "Format and write",
+    },
+  },
+  opts = {
+    formatters_by_ft = {
+      lua = { "stylua" },
+      c = { "clang-format" },
+      cpp = { "clang-format" },
+      python = { "black" },
+      html = { "prettier" },
+      javascript = { "prettier" },
+      javascriptreact = { "prettier" },
+      json = { "prettier" },
+      typescript = { "prettier" },
+      typescriptreact = { "prettier" },
+      rust = { "rustfmt" },
+      markdown = { "prettier" },
+      haskell = { "stylish-haskell" },
+      go = { "gofmt" },
+      ruby = ruby_formatters,
+      yaml = { "prettier" },
+      ["*"] = { "trim_whitespace" },
+    },
+    formatters = {
+      trim_whitespace = {
+        format = function(_, ctx, lines, callback)
+          local first = ctx.range and ctx.range.start[1] or 1
+          lines = vim.list_extend({}, lines)
+          local last = ctx.range and ctx.range["end"][1] or #lines
+          for index = first, last do
+            lines[index] = lines[index]:gsub("%s+$", "")
+          end
+          callback(nil, lines)
+        end,
       },
-    })
-  end,
+      rubocop = bundle_formatter("rubocop"),
+      standardrb = bundle_formatter("standardrb"),
+    },
+  },
 }

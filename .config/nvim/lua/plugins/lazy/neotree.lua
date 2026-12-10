@@ -87,24 +87,21 @@ return {
             command(state)
           end
         end,
-        -- Override delete to use trash instead of rm
         delete = function(state)
           local path = state.tree:get_node().path
-          vim.fn.system({ "trash", vim.fn.fnameescape(path) })
+          local output = vim.fn.system({ "trash", path })
+          if vim.v.shell_error ~= 0 then
+            vim.notify("Could not trash " .. path .. ": " .. vim.trim(output), vim.log.levels.ERROR)
+            return
+          end
           require("neo-tree.sources.manager").refresh(state.name)
         end,
-        -- open with finder!
         system_open = function(state)
-          local node = state.tree:get_node()
-          local path = node:get_id()
-          -- escape spaces and parens to make them actually open-able
-          local escaped_path = string.gsub(path, ".", {
-            [" "] = "\\ ",
-            ["("] = "\\(",
-            [")"] = "\\)",
-          })
-          -- macOS: open file in default application
-          vim.api.nvim_exec2("!open " .. escaped_path .. "", {})
+          local path = state.tree:get_node().path
+          local output = vim.fn.system({ "open", path })
+          if vim.v.shell_error ~= 0 then
+            vim.notify("Could not open " .. path .. ": " .. vim.trim(output), vim.log.levels.ERROR)
+          end
         end,
       },
       hijack_netrw_behavior = "open_default",
