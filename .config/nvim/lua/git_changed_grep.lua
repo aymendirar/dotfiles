@@ -211,7 +211,6 @@ end
 -- Self-contained (zero upvalues) so fzf-lua can safely serialize/resume it
 function M.transform_cmd(query, cmd, opts)
   local make_entry = require("fzf-lua.make_entry")
-  local core = require("fzf-lua.core")
   local libuv = require("fzf-lua.libuv")
   local utils = require("fzf-lua.utils")
 
@@ -227,7 +226,7 @@ function M.transform_cmd(query, cmd, opts)
   end
 
   -- Let fzf-lua build its placeholder command during live_grep initialization
-  if search_query == core.fzf_query_placeholder or not cmd:match("^rg%s") then
+  if search_query == "<query>" or not cmd:match("^rg%s") then
     return nil
   end
 
