@@ -106,14 +106,19 @@ dotfiles_backup_and_symlink "$DOTFILES_DIR/.agents/global.md" "$HOME/.claude/CLA
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.agents/global.md" "$HOME/.codex/AGENTS.md"
 # cursor only always-applies a rule as an .mdc carrying alwaysApply frontmatter, which global.md declares
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.agents/global.md" "$HOME/.cursor/rules/global.mdc"
+dotfiles_backup_and_symlink "$DOTFILES_DIR/.agents/global.md" "$HOME/.gemini/config/AGENTS.md"
 dotfiles_link_agent_skills "$DOTFILES_DIR/skills" \
+  "$HOME/.agents/skills" \
   "$HOME/.claude/skills" \
   "$HOME/.codex/skills" \
-  "$HOME/.config/opencode/skills"
+  "$HOME/.config/opencode/skills" \
+  "$HOME/.gemini/config/skills"
 dotfiles_link_state_skills "$STATE_DIR" \
+  "$HOME/.agents/skills" \
   "$HOME/.claude/skills" \
   "$HOME/.codex/skills" \
-  "$HOME/.config/opencode/skills"
+  "$HOME/.config/opencode/skills" \
+  "$HOME/.gemini/config/skills"
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.config/nvim" "$HOME/.config/nvim"
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.config/tmux" "$HOME/.config/tmux"
 dotfiles_backup_and_symlink "$DOTFILES_DIR/.config/bat" "$HOME/.config/bat"

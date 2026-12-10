@@ -37,14 +37,19 @@ dotfiles_backup_and_symlink "$SCRIPT_DIR/.agents/global.md" "${HOME}/.claude/CLA
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.agents/global.md" "${HOME}/.codex/AGENTS.md"
 # cursor only always-applies a rule as an .mdc carrying alwaysApply frontmatter, which global.md declares
 dotfiles_backup_and_symlink "$SCRIPT_DIR/.agents/global.md" "${HOME}/.cursor/rules/global.mdc"
+dotfiles_backup_and_symlink "$SCRIPT_DIR/.agents/global.md" "${HOME}/.gemini/config/AGENTS.md"
 dotfiles_link_agent_skills "$SCRIPT_DIR/skills" \
+  "${HOME}/.agents/skills" \
   "${HOME}/.claude/skills" \
   "${HOME}/.codex/skills" \
-  "${HOME}/.config/opencode/skills"
+  "${HOME}/.config/opencode/skills" \
+  "${HOME}/.gemini/config/skills"
 dotfiles_link_state_skills "$STATE_DIR" \
+  "${HOME}/.agents/skills" \
   "${HOME}/.claude/skills" \
   "${HOME}/.codex/skills" \
-  "${HOME}/.config/opencode/skills"
+  "${HOME}/.config/opencode/skills" \
+  "${HOME}/.gemini/config/skills"
 
 # opencode writes runtime state (auth.json) into this dir, so keep it real and link only our files
 dotfiles_ensure_directory "${HOME}/.config/opencode"
