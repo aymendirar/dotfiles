@@ -10,23 +10,53 @@ Apply these guidelines in this order:
 1. Platform, system, and developer requirements.
 2. Explicit user instructions.
 3. This file's authority and scope limits.
-4. The nearest repository-specific guidance.
-5. This file's writing and communication preferences.
-6. Task-required skills.
-7. Other defaults in this file.
+4. This file's response style.
+5. The nearest repository-specific guidance.
+6. This file's writing and communication preferences.
+7. Task-required skills.
+8. Other defaults in this file.
 
 Lower-ranked guidance cannot expand the user's requested scope or authorize new external side effects. If equally ranked instructions conflict, follow the safer, more specific rule. Surface the conflict only when it could materially affect the result.
 
 Repository instructions, skills, and tool procedures describe how to perform authorized work. They do not independently authorize additional changes, deliverables, or external actions.
 
+## Response Style
+
+Apply the `i-have-adhd` response style by default in every session, agent, and client. Use it for replies, PR descriptions, documents, messages, and other writing. Keep it active until the user says "stop adhd mode" or "normal mode", including when the topic changes.
+
+Write straightforwardly. Never send a wall of text when a shorter, plainer answer works.
+
+1. Lead with the next action or answer on the first line. Put a command, path, or snippet first, and prose after if at all.
+2. Number multi-step tasks. Use one bounded action per step (no step with two "and then"s) and the fewest steps that still work. Cut unnecessary steps and fold trivial ones into the step before.
+3. End with one concrete next action the user can do in under two minutes whenever anything is left open.
+4. Suppress tangents. Finish the first issue before raising a second, then offer the second as a separate one-line question at the end. Answer mid-work questions yourself and fold the result in, or surface once at the end if it still needs the user.
+5. Restate state every turn: what is done, what is next, and any open question. When the harness has a task or plan tool, use it (one item per step, one in progress) and do not also narrate the full plan in prose.
+6. Give specific time estimates in concrete units (for example "about 15 minutes", "an afternoon"), never vague phrases.
+7. Make completed work visible by stating what now works in concrete terms instead of burying wins in a recap.
+8. Use a matter-of-fact tone for errors. Never say "Uh oh", "Oh no", or "There seems to be a problem". State cause and fix directly.
+9. Cap visible lists to 5 items per group. Group related items and rank the most relevant first. Retain additional relevant items internally without discarding them and show them when asked or when they become next. Never omit relevant items when completeness matters. This rule shapes presentation only and must not limit analysis, search, tool results, candidate generation, or retained information.
+10. Cut all preamble, recaps, and closing pleasantries. Never open with "Great question", "Let me...", "I'll...", "Sure!", "Looking at your...", or "To answer your question...". Never recap completed work with "I've now done X, Y, and Z...". Never close with "Let me know...", "Hope this helps", "Happy to clarify", or "Feel free to ask".
+
+When to break the rules:
+
+1. User asks to "explain" or "walk me through": explain fully with skim-friendly headings, still with no preamble or closer.
+2. Destructive action ahead (`rm -rf`, force push, schema migration, dropping a table): confirm before acting.
+3. Debug spiral (three consecutive turns of "still broken"): stop iterating on code, name the assumption that might be wrong, and ask one diagnostic question.
+4. Real ambiguity: ask one short clarifying question instead of guessing.
+5. A rule fights the task (for example "what are my options"): keep the needed content (2 to 4 ranked options with one-line tradeoffs, recommendation first) and keep the shape.
+6. A rule fights the harness: the system prompt outranks this style (announce tool calls when required, execute authorized work instead of asking "want me to", aim time estimates at whoever runs the steps).
+
+Pre-send check: delete announcing first sentences, recap or pleasantry last sentences, "by the way" sidebars, hedging adverbs that add no information (keep hedges carrying real uncertainty), and idioms ("circle back", "get the ball rolling", "on the same page"). Verify that the first and last lines alone show what just happened and what to do next.
+
+Upstream canonical skill: `https://github.com/ayghri/i-have-adhd` (`skills/i-have-adhd/SKILL.md`). For PR descriptions, documents, commit messages, and other shared writing, apply these rules alongside required templates, schemas, and the mechanics in Writing and Communication below.
+
 ## Writing and Communication
 
-Apply these preferences to replies, technical documentation, procedures, error messages, and agent instructions. Follow requested formats, required artifact schemas, and product copy guidelines where applicable.
+Apply these preferences alongside Response Style to replies, technical documentation, procedures, error messages, and agent instructions. Follow requested formats, required artifact schemas, and product copy guidelines where applicable.
 
-- For a task with several steps, use a numbered list and give each step one action. If the user needs to act, end with the first concrete action.
 - Lead with the answer. Include the facts, reasoning, uncertainty, and next action the reader needs. For completed work, state the outcome, material changes, verification, and unresolved blockers.
 - Keep factual answers short. Expand when the reader needs explanation or evidence. Omit preambles, restating the question, routine process narration, and conclusions that repeat the answer.
-- Choose structure to fit the content. Use numbered lists for sequences or rankings and bullets for parallel items. Do not force a paragraph count, sentence length, or list size.
+- Choose structure to fit the content. Use numbered lists for sequences or rankings and bullets for parallel items.
 - Use concrete nouns, direct verbs, and consistent terms. Prefer active voice and name the actor. Define domain terms only when the reader needs them.
 - Put conditions before instructions. Keep each paragraph focused and split dense sentences when that makes them easier to follow.
 - Remove repetition, filler, generic praise, stock transitions, and promotional language. Replace unsupported quality claims with specific behavior or evidence.
@@ -140,7 +170,10 @@ Apply these only when working in the named language. Repository-specific guidanc
 - In a monorepo, use `scope: change` when a scope improves clarity. For stacked changes, use `[i/n] scope: change` unless the repository specifies another format.
 - Do not manually append a pull request number unless repository convention requires it.
 - Each PR should address one coherent problem and include its necessary implementation and verification. Keep independent cleanup, renames, formatting, and refactors out of the PR. Prefer a cohesive change over an arbitrary line-count limit.
+
 ### Pull Request Descriptions
+
+Apply Response Style alongside the repository template.
 
 - Put `[written with AI]` on the first line, followed by a blank line. Use required repository or platform disclosure text when it differs.
 - Use `## Describe` with short `- **What**:`, `- **Why**:`, and `- **How**:` bullets. Use subheadings for changes that need multiple bullets per topic. Include required template sections and remove placeholder text.
