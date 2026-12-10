@@ -159,12 +159,24 @@ return {
     winopts = { backdrop = false },
     files = {
       cmd = "rg --files " .. search_opts,
+      keymap = {
+        fzf = {
+          ["left"] = "prev-history",
+          ["right"] = "next-history",
+        },
+      },
       fzf_opts = {
         ["--history"] = vim.fn.stdpath("data") .. "/fzf_files_hist",
       },
     },
     grep = {
       rg_opts = "--column --line-number --no-heading --color=always --smart-case " .. search_opts,
+      keymap = {
+        fzf = {
+          ["left"] = "prev-history",
+          ["right"] = "next-history",
+        },
+      },
     },
   },
 }

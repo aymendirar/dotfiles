@@ -21,8 +21,17 @@ local function open(direction, opts)
     return
   end
 
+  local picker_history = require("lsp_picker_history")
+  if not opts or opts.record ~= false then
+    picker_history.record(direction)
+  end
+
   local fzf = require("fzf-lua")
-  local call_opts = vim.tbl_extend("force", { jump1 = false }, opts or {})
+  local call_opts = vim.tbl_deep_extend("force", {
+    jump1 = false,
+    actions = picker_history.actions(),
+  }, opts or {})
+  call_opts.record = nil
   if direction == "incoming" then
     return fzf.lsp_incoming_calls(call_opts)
   end
