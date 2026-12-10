@@ -359,6 +359,7 @@ function M.live_grep(opts)
     cwd = root,
     search = opts.search,
     no_esc = opts.search ~= nil and true or nil,
+    exec_empty_query = true,
     prompt = ("Changed (%s)> "):format(base_ref),
     search_paths = files,
     fn_transform_cmd = M.transform_cmd,

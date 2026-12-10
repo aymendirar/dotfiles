@@ -26,6 +26,9 @@ set.mouse = "a"
 set.scrolloff = 12
 set.scrollbind = false
 set.fileencoding = "utf-8"
+set.undofile = true
+set.updatetime = 250
+set.confirm = true
 
 set.cursorline = false
 
@@ -35,7 +38,8 @@ raw_set("set clipboard=unnamedplus")
 raw_set("set foldlevel=99")
 raw_set("set signcolumn=yes")
 raw_set("set laststatus=3")
-raw_set("set noreadonly")
+
+vim.cmd.packadd("nvim.undotree")
 
 vim.g.maplocalleader = ","
 

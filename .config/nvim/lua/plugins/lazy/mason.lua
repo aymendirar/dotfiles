@@ -24,6 +24,7 @@ return {
         "rubocop",
         "ruby_lsp",
         "sorbet",
+        "svelte",
         "terraformls",
         "ts_ls",
         "yamlls",

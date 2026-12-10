@@ -137,7 +137,13 @@ return {
     { "<leader>sr", "<cmd>FzfLua resume<cr>", desc = "Resume last search" },
     { "<leader>sb", "<cmd>FzfLua buffers<cr>", desc = "Find open buffers" },
     { "<leader>ss", "<cmd>FzfLua lsp_document_symbols<cr>", desc = "Find document symbols" },
-    { "<leader>sS", "<cmd>FzfLua lsp_live_workspace_symbols<cr>", desc = "Find workspace symbols" },
+    {
+      "<leader>sS",
+      function()
+        require("lsp_workspace_symbols").pick()
+      end,
+      desc = "Find workspace symbols",
+    },
     {
       "<leader>ci",
       function()

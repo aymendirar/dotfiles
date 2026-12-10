@@ -28,6 +28,7 @@ vim.lsp.enable({
   "ruby_lsp",
   "rust_analyzer",
   "sorbet",
+  "svelte",
   "terraformls",
   "ts_ls",
   "yamlls",

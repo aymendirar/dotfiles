@@ -7,6 +7,8 @@ local parsers = {
   "markdown_inline",
   "typescript",
   "javascript",
+  "svelte",
+  "css",
   "python",
   "yaml",
   "sql",

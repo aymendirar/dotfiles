@@ -12,7 +12,7 @@ All searches run from the Git project root, include hidden files, and exclude `.
 | --- | --- | --- |
 | `<leader>p` | Normal | Find project files (closes Neo-tree) |
 | `<leader>sg` | Normal | Live grep across project |
-| `<leader>sc` | Normal | Live grep in files changed since default branch merge base |
+| `<leader>sc` | Normal | Live grep in files changed since default branch merge base (shows changed lines immediately) |
 | `<leader>sC` | Normal | Prompt for a base ref, then live grep changed files since its merge base |
 | `:GrepChanged [base_ref]` | Command | Live grep changed files (optional explicit base ref with tab-completion) |
 | `<leader>sw` | Normal / Visual | Search project for word under cursor or visual selection |
@@ -20,7 +20,7 @@ All searches run from the Git project root, include hidden files, and exclude `.
 | `<leader>sH` | Normal | Browse persisted LSP reference (`gr`) history |
 | `<leader>sr` | Normal | Resume last `fzf-lua` picker |
 | `<leader>sb` | Normal | Find open buffers |
-| `<leader>ss` / `<leader>sS` | Normal | Find document symbols / live workspace symbols |
+| `<leader>ss` / `<leader>sS` | Normal | Find document symbols / live workspace symbols (falls back to document symbols when empty) |
 | `<leader>d` | Normal | Find workspace diagnostics |
 | `<leader>sq` | Normal | Find quickfix entries |
 

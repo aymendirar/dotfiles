@@ -48,6 +48,8 @@ return {
       cpp = { "clang-format" },
       python = { "black" },
       html = { "prettier" },
+      css = { "prettier" },
+      svelte = { "prettier" },
       javascript = { "prettier" },
       javascriptreact = { "prettier" },
       json = { "prettier" },

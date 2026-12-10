@@ -105,3 +105,4 @@ map("n", "<leader>sf", ":set filetype=", {})
 
 map("n", "<leader>za", "zR", {})
 map("n", "<leader>zc", "zM", {})
+vim.keymap.set("n", "<leader>U", "<cmd>Undotree<cr>", { desc = "Toggle undo tree" })
