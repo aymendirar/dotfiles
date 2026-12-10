@@ -1,3 +1,5 @@
+rex.bind("cmd+s", "client.sidebar.toggle")
+
 -- ctrl+f prefix shared with herdr and tmux
 rex.bind("ctrl+f>f", "pane.split", { direction = "down" })
 rex.bind("ctrl+f>v", "pane.split", { direction = "right" })
