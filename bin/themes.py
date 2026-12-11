@@ -227,21 +227,30 @@ def update(name, reload_apps):
         source = changes.get(path, path.read_text())
         changes[path] = replace(source, pattern, lambda m: m[1] + value + m[3], path)
     setting('.config/nvim/lua/theme.lua', r'(  name = ")([^"]+)(",)', name)
+    setting('.config/nvim/lua/theme.lua', r'(  border = ")(#[0-9a-fA-F]{6})(",)', colors["color4"])
     setting('.config/ghostty/config', r'(^theme\s*=\s*)(.+)($)', f"{name}.conf")
-    setting('.config/herdr/config.toml', r'(^name = ")([^"]+)(")', name if family == 'catppuccin' else ('gruvbox-light' if light else 'gruvbox'))
+    if family == "catppuccin":
+        herdr_theme = "catppuccin-latte" if variant == "latte" else "catppuccin"
+    else:
+        herdr_theme = "gruvbox-light" if light else "gruvbox"
+    setting('.config/herdr/config.toml', r'(^name = ")([^"]+)(")', herdr_theme)
     herdr = ROOT / '.config/herdr/config.toml'
     text = changes[herdr]
-    section = re.search(r'(?m)^\[theme.custom\]\n([^\[]*)', text)
-    panel = f'panel_bg = "{colors["background"]}"\n'
+    section = re.search(r"(?ms)^\[theme\.custom\]\n(.*?)(?=^\[|\Z)", text)
+    content = section[1] if section else ""
+    for key, value in {
+        "panel_bg": colors["background"],
+        "accent": colors["color4"],
+        "overlay0": colors["color8"],
+    }.items():
+        line = f'{key} = "{value}"'
+        content, count = re.subn(rf"^{key}\s*=.*$", line, content, count=1, flags=re.MULTILINE)
+        if not count:
+            content = line + "\n" + content
     if section:
-        content = section[1]
-        if re.search(r'^panel_bg\s*=', content, re.MULTILINE):
-            content = re.sub(r'^panel_bg\s*=.*\n?', panel, content, count=1, flags=re.MULTILINE)
-        else:
-            content = panel + content
         changes[herdr] = text[:section.start(1)] + content + text[section.end(1):]
     else:
-        changes[herdr] = text.rstrip() + '\n\n[theme.custom]\n' + panel
+        changes[herdr] = text.rstrip() + '\n\n[theme.custom]\n' + content
     hunk = name if family == 'catppuccin' else f'gruvbox-{"light" if light else "dark"}-{contrast}'
     setting('.config/hunk/config.toml', r'(^theme = ")([^"]+)(")', hunk)
     setting('.config/worktrunk/config.toml', r'(--features=)([\w-]+)(\s)', name)

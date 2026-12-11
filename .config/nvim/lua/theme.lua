@@ -1,5 +1,6 @@
 local M = {
   name = "gruvbox-dark",
+  border = "#458588",
 }
 
 M.family = M.name:match("^(%w+)%-")
@@ -23,7 +24,7 @@ function M.apply()
   local blue = vim.api.nvim_get_hl(0, { name = "Directory", link = false }).fg
   local comment = vim.api.nvim_get_hl(0, { name = "Comment", link = false }).fg
   local highlights = {
-    FloatBorder = { fg = "#E8DCB7" },
+    FloatBorder = { fg = M.border },
     WinSeparator = { link = "FloatBorder" },
     VertSplit = { link = "FloatBorder" },
     NormalFloat = { link = "Normal" },
