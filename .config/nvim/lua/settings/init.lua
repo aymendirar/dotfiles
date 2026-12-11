@@ -39,8 +39,6 @@ raw_set("set foldlevel=99")
 raw_set("set signcolumn=yes")
 raw_set("set laststatus=3")
 
-vim.cmd.packadd("nvim.undotree")
-
 vim.g.maplocalleader = ","
 
 vim.cmd(":set fillchars+=vert:┃")

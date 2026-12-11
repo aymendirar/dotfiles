@@ -79,18 +79,46 @@ map("n", "<C-l>", ":BufferLineMoveNext<CR>", options)
 map("n", "<leader>ts", ":Neotree toggle reveal<CR>", options)
 map("n", "<leader>tr", ":Neotree reveal<CR>", options)
 
--- map("n", "<leader>gd", ":LazyGit<CR>", options)
--- map("n", "<leader>gd", "<cmd>DiffviewOpen<CR>", options)
--- -- map("n", "<leader>gd", ":lua require('gitsigns').diffthis()<CR>", options)
 map("n", "<leader>gs", "<cmd>:lua require('fzf-lua').git_status()<CR>", options)
--- map("n", "<leader>qg", "<cmd>DiffviewClose<CR>", options)
-map("n", "<leader>o", "", {
-  noremap = true,
-  silent = true,
-  callback = function()
-    vim.cmd([[let $currentPath=@%]])
-    vim.cmd([[DiffviewClose]])
-    vim.cmd([[e $currentPath]])
+vim.keymap.set("n", "<leader>rp", function()
+  require("pr_review").pick()
+end, { desc = "Pick one of my pull requests" })
+vim.keymap.set("n", "<leader>pr", function()
+  require("pr_review").pick("grouped")
+end, { desc = "Pick one of my PRs by stack" })
+vim.keymap.set("n", "<leader>prs", function()
+  require("pr_review").pick("stack")
+end, { desc = "Pick a PR in the current stack" })
+vim.keymap.set("n", "<leader>prg", function()
+  require("pr_review").pick("search")
+end, { desc = "Search GitHub pull requests" })
+vim.keymap.set("n", "<leader>prq", "<cmd>ReviewExit<CR>", { desc = "Leave review for the default worktree" })
+vim.keymap.set("n", "<leader>prt", function()
+  require("pr_review").toggle_test_files()
+end, { desc = "Toggle test files in the review" })
+vim.keymap.set("n", "<leader>rd", function()
+  require("pr_review").diff(false)
+end, { desc = "Review pull request diff" })
+vim.keymap.set("n", "<leader>rD", function()
+  require("pr_review").diff(true)
+end, { desc = "Review stack diff" })
+vim.keymap.set("n", "<leader>o", function()
+  require("pr_review").open_file()
+end, { desc = "Open review file in the worktree" })
+
+vim.api.nvim_create_user_command("ReviewPR", function(opts)
+  require("pr_review").review_pr(opts.args)
+end, { nargs = "?", desc = "Review a GitHub pull request" })
+vim.api.nvim_create_user_command("ReviewExit", function()
+  require("pr_review").exit()
+end, { desc = "Leave review and open the default worktree" })
+vim.api.nvim_create_user_command("ReviewBase", function(opts)
+  require("pr_review").review_base(opts.args)
+end, {
+  nargs = 1,
+  desc = "Review changes against a Git ref",
+  complete = function(arglead)
+    return require("git_changed_grep").complete_refs(arglead)
   end,
 })
 
@@ -105,4 +133,6 @@ map("n", "<leader>sf", ":set filetype=", {})
 
 map("n", "<leader>za", "zR", {})
 map("n", "<leader>zc", "zM", {})
-vim.keymap.set("n", "<leader>U", "<cmd>Undotree<cr>", { desc = "Toggle undo tree" })
+if vim.fn.has("nvim-0.12") == 1 then
+  vim.keymap.set("n", "<leader>U", "<cmd>Undotree<cr>", { desc = "Toggle undo tree" })
+end

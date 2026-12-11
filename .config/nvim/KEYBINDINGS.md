@@ -1,102 +1,100 @@
-# Neovim Workflow Keybindings & Features
+# Neovim feature guide
 
-Leader key: `<Space>` · Local leader: `,`
+[written with AI]
 
----
+Press Space for the leader key and comma for the local leader. Press `<leader>?`
+to see the shortcuts available in the current buffer.
 
-## 1. Search & Files (`fzf-lua`)
+## Review a PR or stack
 
-All searches run from the Git project root, include hidden files, and exclude `.git`, `node_modules`, and `.DS_Store`.
+1. Press `<leader>pr` to list your open PRs grouped by stack, or `<leader>prs`
+   to browse the current PR's parents and descendants. Pick one
+   with Enter to review it in place of the current tab. The diff starts at the
+   merge base with the PR's GitHub target branch. Run `:pwd` to see the
+   Worktrunk checkout path.
+2. Press `<leader>rd` to reopen the PR diff. Open the top
+   PR and press `<leader>rD` to see the whole stack against the default branch.
+3. Use `Ctrl+n` and `Ctrl+p` to move between changed files. From a diff, press
+   `<leader>o` to open the file in the checkout and use LSP navigation there.
 
-| Shortcut / Command | Mode | Action |
-| --- | --- | --- |
-| `<leader>p` | Normal | Find project files (closes Neo-tree) |
-| `<leader>sg` | Normal | Live grep across project |
-| `<leader>sc` | Normal | Live grep in files changed since default branch merge base (shows changed lines immediately) |
-| `<leader>sC` | Normal | Prompt for a base ref, then live grep changed files since its merge base |
-| `:GrepChanged [base_ref]` | Command | Live grep changed files (optional explicit base ref with tab-completion) |
-| `<leader>sw` | Normal / Visual | Search project for word under cursor or visual selection |
-| `<leader>sh` | Normal | Browse project grep history |
-| `<leader>sH` | Normal | Browse persisted LSP reference (`gr`) history |
-| `<leader>sr` | Normal | Resume last `fzf-lua` picker |
-| `<leader>sb` | Normal | Find open buffers |
-| `<leader>ss` / `<leader>sS` | Normal | Find document symbols / live workspace symbols (falls back to document symbols when empty) |
-| `<leader>d` | Normal | Find workspace diagnostics |
-| `<leader>sq` | Normal | Find quickfix entries |
+Use the mouse wheel over either diff pane to scroll both panes together.
+Press `<leader>prt` to hide or restore test files in the diff tree and file
+navigation.
 
-### Inside `fzf-lua` Grep Pickers
-- **Glob filtering**: Append `-- <glob>` to any query (e.g. `timeout -- *.lua`, `timeout -- !*.md`, `timeout -- *.lua *.rb`).
-- **Quickfix handoff**: Press `<M-q>` to send results to the quickfix list, or `<Tab>` to select multiple items and press `<CR>`.
-- **Toggle fuzzy/live**: Press `<C-g>` to switch between live ripgrep and fuzzy filtering.
+Press `<leader>prg` to search open, merged, and closed PRs in the repository by
+number, GitHub PR link, or search query. The picker can open a review worktree
+from a closed PR's saved head after its branch is deleted.
 
-### Changed-Files Grep Notes & Examples
-- Includes committed branch changes, staged edits, unstaged edits, and non-ignored untracked files; excludes deleted files and `.git`/`node_modules`/`.DS_Store`.
-- Handles filenames with spaces and leading dashes.
-- Examples:
-  - Press `<leader>sc` → type `retry -- *.go` → press `<M-q>` to send matches to quickfix.
-  - Run `:GrepChanged origin/main` or `:GrepChanged HEAD~3` to search changes against a specific ref.
+Run `:ReviewPR` to refresh the current PR's GitHub revisions, or
+`:ReviewPR 123` to review a specific PR. For a regular branch, run
+`:ReviewBase origin/main` to choose a comparison.
 
----
+Press `<leader>prq` or run `:ReviewExit` to leave the diff and return to
+normal editing in the repository's default-branch worktree.
 
-## 2. LSP & Call Hierarchy
+## Search your branch
 
-| Shortcut | Mode | Action |
-| --- | --- | --- |
-| `gr` | Normal | Preview LSP references (saved to `<leader>sH` history) |
-| `<leader>ci` | Normal | Incoming calls picker for symbol under cursor |
-| `<leader>co` | Normal | Outgoing calls picker for symbol under cursor |
-| `gd` / `gD` / `gy` / `gi` | Normal | Definition / declaration / type definition / implementation |
-| `K` / `<C-k>` | Normal | Hover docs / signature help |
-| `gra` / `grn` | Normal | Neovim built-in LSP code action / rename |
-| `<leader>res` | Normal | Restart attached LSP servers |
+1. Press `<leader>sc` to search changes against the active review base, or the
+   default branch when no review is active. It starts by showing changed lines.
+2. Type a query such as `retry -- *.go` to search the changed files and limit
+   matches to Go files.
+3. Press `<M-q>` to send the results to quickfix, then open them with `:copen`.
 
-**Example:** Place the cursor on a function name and press `<leader>ci` to see every caller (`file:line:col: caller_name`) with a live source preview; press `<CR>` to jump to the call site. On buffers whose LSP does not support call hierarchy (e.g. `marksman`), Neovim notifies you cleanly.
+Use `Ctrl+n` and `Ctrl+p` to move down and up in search pickers.
 
----
+The picker includes committed branch changes, staged and unstaged edits, and
+untracked files Git does not ignore. It skips deleted files and entries such as
+`node_modules` and `.DS_Store`.
 
-## 3. Search & Replace (`grug-far`)
+Use `:GrepChanged origin/main` to choose a base explicitly, or press
+`<leader>sC` to choose one from a prompt. For a whole-project search, press
+`<leader>sg`. Use `<leader>sh` to reuse a query from search history.
 
-| Shortcut | Mode | Action |
-| --- | --- | --- |
-| `<leader>sp` | Normal | Toggle `grug-far` search & replace panel (case-insensitive `-i` prefill) |
-| `<leader>sW` | Visual | Open `grug-far` prefilled with the current visual selection |
-| `,a` / `,t` | Normal (in panel) | Save current search to history / open history window |
+## Trace a symbol
 
-**Example:** Visually select an identifier, press `<leader>sW`, type a replacement, and apply.
+- Put the cursor on a symbol and press `gr` to preview its references. Press
+  `<leader>sH` to replay a reference search from an earlier session.
+- Press `<leader>ci` to find callers or `<leader>co` to find callees. The
+  attached language server must support call hierarchy.
+- Press `<leader>ss` to browse symbols in the current file. Press
+  `<leader>sS` to search the workspace. The workspace picker can show document
+  symbols when the initial workspace query is empty.
+- Press `<leader>rn` to rename a symbol or `<leader>ca` to open code actions.
+- Signature help appears while you type arguments. Press `<C-k>` in Normal mode
+  to request it on demand. On Neovim 0.12 or later, press `<leader>res` to
+  restart attached language servers.
 
----
+## Edit a match, argument, or older revision
 
-## 4. Formatting, Textobjects & Surround
+- To replace text across files, select the text in Visual mode and press
+  `<leader>sW`. Enter the replacement, review the matches, then press `,r` in
+  the search panel to apply. Press `<leader>sp` to start with an empty query.
+- Use `vif` to select a function body, `cia` to change an argument, and
+  `]m` or `[m` to move between functions where Tree-sitter supports the file.
+- Use `saiw"` to quote the word under the cursor. Use `sr"'` to change double
+  quotes to single quotes.
+- On Neovim 0.12 or later, press `<leader>U` or run `:Undotree` to browse older
+  revisions. Undo history survives across sessions for saved files.
 
-### Formatting (`conform.nvim`)
-| Shortcut | Mode | Action |
-| --- | --- | --- |
-| `<leader>fw` | Normal / Visual | Format buffer or selection and save |
+## Format Ruby and Svelte
 
-Automatically trims trailing whitespace and uses project-local Ruby formatters (`bundle exec standardrb` / `rubocop`) when present, alongside `stylua`, `prettier`, `gofmt`, `rustfmt`, `black`, and `clang-format`.
+Press `<leader>fw` to format and save. Select text in Visual mode first to
+format a range. Run `:ConformInfo` to see which formatters are available.
 
-### Treesitter Textobjects & Motion
-| Shortcut | Mode | Action |
-| --- | --- | --- |
-| `af` / `if` | Visual / Operator | Around / inside function (e.g. `daf`, `vif`, `yif`) |
-| `aa` / `ia` | Visual / Operator | Around / inside argument (e.g. `cia`, `daa`) |
-| `]m` / `[m` | Normal / Visual / Operator | Jump to next / previous function start |
+- In a Ruby project with `sorbet/config`, Neovim starts Sorbet through Bundler.
+  Other Ruby projects use Ruby LSP when it is available. For formatting, the
+  project's lockfile selects StandardRB or RuboCop, in that order.
+- Open a `.svelte` file in a Svelte project to use Tree-sitter highlighting
+  and the Svelte language server. For formatting, make Prettier and its Svelte
+  plugin available in the project. Use `:checkhealth vim.lsp` to check the attached
+  language server.
 
-### Surround (`mini.surround`)
-| Shortcut | Action | Example |
-| --- | --- | --- |
-| `sa{motion}{char}` | Add surrounding | `saiw"` wraps word under cursor in `"..."` |
-| `sd{char}` | Delete surrounding | `sd"` removes surrounding `"..."` |
-| `sr{old}{new}` | Replace surrounding | `sr"'` changes `"..."` to `'...'` |
+## Navigate files
 
----
+Press `<leader>p` to find a file by name. To see the current file in Neo-tree,
+press `<leader>tr`. With the cursor on a directory in the tree, press
+`<leader>z` to expand or collapse its descendants.
 
-## 5. Neo-tree File Explorer
-
-| Shortcut | Context | Action |
-| --- | --- | --- |
-| `<leader>ts` / `<leader>tr` | Global | Toggle Neo-tree / reveal current file |
-| `<leader>z` | Inside Neo-tree | Recursively expand or collapse directory under cursor |
-| `d` | Inside Neo-tree | Move item to macOS Trash (`trash`) |
-| `o` | Inside Neo-tree | Open item with macOS `open` |
-| `c` / `m` | Inside Neo-tree | Copy / move using relative paths |
+Inside Neo-tree, press `c` or `m` to copy or move a file using a relative
+path. On macOS, `o` opens the selected item and `d` sends it to Trash if the
+`trash` command is installed.

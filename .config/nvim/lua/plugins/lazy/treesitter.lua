@@ -24,6 +24,17 @@ local parsers = {
 }
 
 local max_filesize = 100 * 1024
+local max_review_highlight_size = 1024 * 1024
+
+local function buffer_size(bufnr)
+  -- diff snapshots have virtual names and cannot be measured with fs_stat.
+  return vim.api.nvim_buf_get_offset(bufnr, vim.api.nvim_buf_line_count(bufnr))
+end
+
+local function small_buffer(bufnr)
+  local size = buffer_size(bufnr)
+  return size >= 0 and size <= max_filesize
+end
 
 local function set_folding(bufnr)
   for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
@@ -47,10 +58,22 @@ return {
       vim.api.nvim_create_autocmd("FileType", {
         group = group,
         callback = function(args)
-          local stats = vim.uv.fs_stat(vim.api.nvim_buf_get_name(args.buf))
-          if not stats or stats.size <= max_filesize then
-            vim.b[args.buf].treesitter_folds = pcall(vim.treesitter.start, args.buf)
+          local review = vim.startswith(vim.api.nvim_buf_get_name(args.buf), "gitsigns://")
+          local size = buffer_size(args.buf)
+          local limit = review and max_review_highlight_size or max_filesize
+          if size >= 0 and size <= limit then
+            local started = pcall(vim.treesitter.start, args.buf)
+            vim.b[args.buf].treesitter_folds = started and size <= max_filesize
             set_folding(args.buf)
+          elseif review and size > limit then
+            -- some bundled filetype plugins start Tree-sitter automatically
+            vim.treesitter.stop(args.buf)
+            -- FileType can still enable fallback syntax later in the event.
+            vim.schedule(function()
+              if vim.api.nvim_buf_is_loaded(args.buf) then
+                vim.bo[args.buf].syntax = "OFF"
+              end
+            end)
           end
         end,
       })
@@ -125,10 +148,7 @@ return {
     "nvim-treesitter/nvim-treesitter-context",
     event = "VeryLazy",
     opts = {
-      on_attach = function(bufnr)
-        local stats = vim.uv.fs_stat(vim.api.nvim_buf_get_name(bufnr))
-        return not stats or stats.size <= max_filesize
-      end,
+      on_attach = small_buffer,
       enable = true, -- Enable this plugin (Can be enabled/disabled later via commands)
       -- context is recomputed on every cursor move, so cap how much of it can be
       -- rendered; unlimited means deeply nested code repaints a lot of lines

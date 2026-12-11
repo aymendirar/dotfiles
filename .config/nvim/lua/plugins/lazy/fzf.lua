@@ -59,8 +59,10 @@ return {
   init = function()
     vim.api.nvim_create_user_command("GrepChanged", function(cmd_opts)
       local base = vim.trim(cmd_opts.args or "")
+      local cwd, active_base = require("pr_review").grep_context()
       require("git_changed_grep").live_grep({
-        base = base ~= "" and base or nil,
+        cwd = cwd,
+        base = base ~= "" and base or active_base,
         exclude = exclude_patterns,
         history = grep_history,
       })
@@ -92,12 +94,15 @@ return {
     {
       "<leader>sc",
       function()
+        local cwd, base = require("pr_review").grep_context()
         require("git_changed_grep").live_grep({
+          cwd = cwd,
+          base = base,
           exclude = exclude_patterns,
           history = grep_history,
         })
       end,
-      desc = "Grep changed files since default branch",
+      desc = "Grep changed files against the review base",
     },
     {
       "<leader>sC",
@@ -163,6 +168,9 @@ return {
   },
   opts = {
     winopts = { backdrop = false },
+    keymap = {
+      fzf = { true, ["ctrl-n"] = "down", ["ctrl-p"] = "up" },
+    },
     files = {
       cmd = "rg --files " .. search_opts,
       fzf_opts = {
