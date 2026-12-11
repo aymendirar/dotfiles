@@ -1,6 +1,7 @@
 local M = {}
 local grep = require("git_changed_grep")
 local contexts = {}
+local editor_positions = {}
 local authored_pr_cache = {}
 local authored_pr_lifetime = 15 * 1e9
 local pull_request_fields =
@@ -169,6 +170,30 @@ local function use_tab(cwd)
   vim.t.review_checkout = cwd
 end
 
+local function remember_editor(cwd)
+  local file = vim.api.nvim_buf_get_name(0)
+  if vim.t.review_root or vim.bo.buftype ~= "" or file == "" then
+    return
+  end
+  editor_positions[cwd] = { buffer = vim.api.nvim_get_current_buf(), file = file, view = vim.fn.winsaveview() }
+  vim.t.review_checkout = cwd
+end
+
+local function restore_editor(cwd)
+  local saved = editor_positions[cwd]
+  if not saved then
+    return
+  end
+  if vim.api.nvim_buf_is_valid(saved.buffer) and vim.api.nvim_buf_get_name(saved.buffer) == saved.file then
+    vim.cmd.buffer({ args = { tostring(saved.buffer) }, mods = { hide = true } })
+  elseif vim.fn.filereadable(saved.file) == 1 then
+    vim.cmd.edit({ args = { saved.file }, mods = { hide = true } })
+  else
+    return
+  end
+  vim.fn.winrestview(saved.view)
+end
+
 local function close_previous_tab(tab)
   if not tab or not vim.api.nvim_tabpage_is_valid(tab) or tab == vim.api.nvim_get_current_tabpage() then
     return
@@ -202,7 +227,13 @@ local function set_pr(cwd, pr, on_ready)
     end
 
     local function finish()
-      local context = { base = pr.baseRefOid, base_name = pr.baseRefName, head = pr.headRefOid, pr = pr.number }
+      local context = {
+        base = pr.baseRefOid,
+        base_name = pr.baseRefName,
+        head = pr.headRefOid,
+        pr = pr.number,
+        url = pr.url,
+      }
       contexts[cwd] = context
       on_ready(context, (lines[3] or ""):match("^(%x+) commit$"))
     end
@@ -262,6 +293,7 @@ local function show(cwd, context, stack, replace_tab)
     label = "[tests hidden] " .. label
   end
   progress("Loading PR diff")
+  remember_editor(cwd)
   context.active_base = base
   contexts[cwd] = context
   local existing_tabs = replace_tab and vim.api.nvim_list_tabpages()
@@ -298,6 +330,17 @@ local function show(cwd, context, stack, replace_tab)
         vim.api.nvim_set_option_value("winbar", label:gsub("%%", "%%%%"), { win = win, scope = "local" })
         for _, review_win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
           review_navigation(vim.api.nvim_win_get_buf(review_win))
+        end
+        if context.url then
+          require("pr_review_state").attach({
+            tab = tab,
+            panel = win,
+            cwd = cwd,
+            revision = review,
+            paths = paths,
+            label = label,
+            identity = context.url .. (stack and "#stack" or ""),
+          })
         end
         close_previous_tab(replace_tab)
         break
@@ -393,19 +436,83 @@ function M.grep_context()
   return cwd, context and (context.active_base or context.base)
 end
 
+local function open_checkout_file(cwd, file, line, remember_diff)
+  if not file or vim.fn.filereadable(file) == 0 then
+    notify("This file isn't available in the checkout.", vim.log.levels.WARN)
+    return
+  end
+  local origin = { tab = vim.api.nvim_get_current_tabpage(), win = vim.api.nvim_get_current_win() }
+  use_tab(cwd)
+  if remember_diff then
+    vim.t.review_origin = origin
+  end
+  vim.cmd.edit({ args = { file }, mods = { hide = true } })
+  vim.api.nvim_win_set_cursor(0, { math.min(line, vim.api.nvim_buf_line_count(0)), 0 })
+end
+
 function M.open_file()
-  local cwd = root()
   local name = vim.api.nvim_buf_get_name(0)
   local relative = name:match("^gitsigns://.+//:?[^:]+:(.+)$")
-  local file = cwd and relative and vim.fs.joinpath(cwd, relative)
-  if not file or vim.fn.filereadable(file) == 0 then
+  local origin = vim.t.review_origin
+  if not relative and vim.bo.buftype == "" and origin then
+    if not vim.api.nvim_tabpage_is_valid(origin.tab) then
+      vim.t.review_origin = nil
+      notify("The diff tab is closed. Use <leader>rd to reopen the review.", vim.log.levels.WARN)
+      return
+    end
+    vim.api.nvim_set_current_tabpage(origin.tab)
+    if vim.api.nvim_win_is_valid(origin.win) and vim.api.nvim_win_get_tabpage(origin.win) == origin.tab then
+      vim.api.nvim_set_current_win(origin.win)
+    end
+    return
+  end
+
+  local cwd = root()
+  if not cwd or not relative then
     notify("Open a diff for a file that exists in this checkout.", vim.log.levels.WARN)
     return
   end
-  local line = vim.api.nvim_win_get_cursor(0)[1]
-  use_tab(cwd)
-  vim.cmd.edit({ args = { file } })
-  vim.api.nvim_win_set_cursor(0, { math.min(line, vim.api.nvim_buf_line_count(0)), 0 })
+  open_checkout_file(cwd, vim.fs.joinpath(cwd, relative), vim.api.nvim_win_get_cursor(0)[1], true)
+end
+
+function M.git_status()
+  local cwd = root()
+  local context = vim.t.review_context or (cwd and contexts[cwd])
+  local base = context and (context.active_base or context.base)
+  local fzf = require("fzf-lua")
+  if not base then
+    fzf.git_status()
+    return
+  end
+  if not start("Finding review changes") then
+    return
+  end
+  local source_tab = vim.api.nvim_get_current_tabpage()
+  local head = context.head or "HEAD"
+  run(cwd, { "git", "merge-base", base, head }, function(output)
+    progress(nil)
+    if vim.api.nvim_get_current_tabpage() ~= source_tab or root() ~= cwd then
+      return
+    end
+    local cmd = "git --no-pager diff --name-only {ref} {ref1} --"
+    if context.hide_tests then
+      cmd = cmd .. " " .. table.concat(vim.tbl_map(vim.fn.shellescape, test_exclusions), " ")
+    end
+    fzf.git_diff({
+      cwd = cwd,
+      prompt = "Review changed files> ",
+      ref = vim.trim(output),
+      ref1 = head,
+      cmd = cmd,
+      preview = "git --no-pager diff --color=always {ref} {ref1} -- {file}",
+      actions = {
+        enter = function(selected, opts)
+          local file = require("fzf-lua.path").entry_to_file(selected[1], opts)
+          open_checkout_file(cwd, file.path, math.max(1, file.line or 0), vim.t.review_root ~= nil)
+        end,
+      },
+    })
+  end)
 end
 
 local function find_checkout(cwd, branch, found)
@@ -447,6 +554,7 @@ function M.exit()
     end
     contexts[path] = nil
     use_tab(path)
+    restore_editor(path)
     close_previous_tab(source_tab)
   end
   local function open()
@@ -529,6 +637,7 @@ local function select_pr(cwd, pr, source_tab)
       progress(nil)
       return
     end
+    remember_editor(cwd)
     vim.cmd.tabnew()
     local checkout_tab = vim.api.nvim_get_current_tabpage()
     vim.cmd.tcd(vim.fn.fnameescape(path))
@@ -617,6 +726,48 @@ local function list_prs(cwd, state, filter, value, on_ready)
     filter,
     value,
   }, on_ready)
+end
+
+function M.stack_step(parent)
+  local cwd = root()
+  if not cwd then
+    notify("Open a Git worktree first.", vim.log.levels.WARN)
+    return
+  end
+  if not start(parent and "Finding the parent PR" or "Finding the next PR") then
+    return
+  end
+  local source_tab = vim.api.nvim_get_current_tabpage()
+  local context = vim.t.review_context or contexts[cwd]
+  get_pr(cwd, context and context.pr, function(pr)
+    if not parent and pr.isCrossRepository then
+      progress(nil)
+      notify("This fork PR has no children in the base repository.")
+      return
+    end
+    local filter = parent and "--head" or "--base"
+    local value = parent and pr.baseRefName or pr.headRefName
+    list_prs(cwd, "open", filter, value, function(candidates)
+      progress(nil)
+      if vim.api.nvim_get_current_tabpage() ~= source_tab or root() ~= cwd then
+        return
+      end
+      local matches = vim.tbl_filter(function(candidate)
+        return candidate.number ~= pr.number
+          and (
+            parent and not candidate.isCrossRepository and candidate.headRefName == value
+            or not parent and candidate.baseRefName == value
+          )
+      end, candidates)
+      if #matches == 1 then
+        select_pr(cwd, matches[1], source_tab)
+      elseif #matches > 1 then
+        picker(cwd, vim.list_extend({ pr }, matches), "stack", source_tab)
+      else
+        notify(parent and "No open parent PR in this stack." or "No open child PR in this stack.")
+      end
+    end)
+  end)
 end
 
 local function find_pr_link(cwd, query, on_ready)

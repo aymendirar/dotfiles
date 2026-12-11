@@ -7,30 +7,49 @@ to see the shortcuts available in the current buffer.
 
 ## Review a PR or stack
 
-1. Press `<leader>pr` to list your open PRs grouped by stack, or `<leader>prs`
-   to browse the current PR's parents and descendants. Pick one
-   with Enter to review it in place of the current tab. The diff starts at the
-   merge base with the PR's GitHub target branch. Run `:pwd` to see the
-   Worktrunk checkout path.
-2. Press `<leader>rd` to reopen the PR diff. Open the top
-   PR and press `<leader>rD` to see the whole stack against the default branch.
-3. Use `Ctrl+n` and `Ctrl+p` to move between changed files. From a diff, press
-   `<leader>o` to open the file in the checkout and use LSP navigation there.
+Press `<leader>pr` to pick one of your open PRs grouped by stack. To find a PR
+by number, GitHub link, or search query, press `<leader>prg`. Search includes
+open, merged, and closed PRs in the current repository.
 
-Use the mouse wheel over either diff pane to scroll both panes together.
-Press `<leader>prt` to hide or restore test files in the diff tree and file
-navigation.
+Select a PR with Enter. Worktrunk opens its checkout and Neovim replaces the
+current tab with a diff from the merge base with the PR's target branch.
+For a closed PR with a deleted branch, the picker can use the saved PR head.
+Run `:pwd` to see the checkout path.
 
-Press `<leader>prg` to search open, merged, and closed PRs in the repository by
-number, GitHub PR link, or search query. The picker can open a review worktree
-from a closed PR's saved head after its branch is deleted.
+### Explore changed files
 
-Run `:ReviewPR` to refresh the current PR's GitHub revisions, or
-`:ReviewPR 123` to review a specific PR. For a regular branch, run
-`:ReviewBase origin/main` to choose a comparison.
+- Use `Ctrl+n` and `Ctrl+p` to move between files. Scroll over either diff
+  pane to scroll both together.
+- Press `<leader>gs` to pick a file from the same comparison, from either the
+  diff or its checkout.
+- Press `<leader>o` to open the file in the checkout for LSP navigation. Press
+  it again to return to the same diff pane.
+- Press `<leader>prt` to hide or restore test files in the tree, file
+  navigation, and the changed-files picker. Diff snapshots above 1 MiB use
+  basic diff highlighting.
 
-Press `<leader>prq` or run `:ReviewExit` to leave the diff and return to
-normal editing in the repository's default-branch worktree.
+### Move between layers
+
+Press `<leader>prs` to see the current PR's open parents and descendants.
+Use `<leader>pr[` for the parent or `<leader>pr]` for the next PR. If several
+PRs target the current branch, choose one from the stack picker.
+
+Press `<leader>rd` to reopen the selected PR's diff. Open the top PR and use
+`<leader>rD` to see the whole stack against the repository's default branch.
+For a branch without a PR, choose a base with `:ReviewBase <ref>`.
+
+### Track and resume your review
+
+1. Press `<leader>prm` to mark or unmark the current file. The panel shows
+   progress such as `7/18 reviewed`.
+2. Press `<leader>prn` to jump to the next unread file.
+3. After a push, reopen the PR or run `:ReviewPR` to refresh the comparison.
+   Only files whose diffs changed lose their marks.
+
+Neovim saves your review marks and last file and hunk locally across restarts.
+Press `<leader>prq` or run `:ReviewExit` to return to the default-branch
+worktree. If you left a file open there in this session, Neovim restores
+that file and cursor.
 
 ## Search your branch
 
